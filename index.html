@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Tiny Kingdom</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: #1d2b1f;
+    color: white;
+    padding: 12px;
+}
+
+.game {
+    max-width: 1000px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    font-size: clamp(38px, 8vw, 65px);
+    margin: 10px 0 5px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #c8d6c1;
+}
+
+.card {
+    background: #2b3b2d;
+    border: 2px solid #526b4f;
+    border-radius: 18px;
+    padding: 18px;
+    margin: 15px 0;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+
+.stat {
+    background: #354a37;
+    padding: 12px 8px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.stat b {
+    display: block;
+    font-size: 20px;
+    margin-top: 4px;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+button {
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    color: white;
+    background: #587a3e;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+button:active {
+    transform: scale(.97);
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.gather-grid,
+.build-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.gather-button {
+    min-height: 85px;
+    font-size: 18px;
+}
+
+.building {
+    background: #34453a;
+    border: 2px solid #526b4f;
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+}
+
+.building-icon {
+    font-size: 42px;
+}
+
+.building h3 {
+    margin: 8px 0;
+}
+
+.cost {
+    color: #d8e7b7;
+    font-size: 14px;
+    min-height: 38px;
+}
+
+#message {
+    text-align: center;
+    min-height: 30px;
+    font-weight: bold;
+    color: #ffe08a;
+    margin: 10px;
+}
+
+.progress-wrap {
+    background: #182419;
+    border-radius: 20px;
+    overflow: hidden;
+    height: 20px;
+    margin-top: 8px;
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: #8ebf55;
+    transition: width .3s;
+}
+
+#log {
+    max-height: 170px;
+    overflow-y: auto;
+}
+
+.log-item {
+    background: #354a37;
+    padding: 10px;
+    border-radius: 8px;
+    margin: 6px 0;
+}
+
+@media (max-width: 650px) {
+    .stats {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .gather-grid,
+    .build-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+<h1>🏰 TINY KINGDOM</h1>
+<p class="subtitle">Build small. Grow powerful. Rule everything.</p>
+
+<div class="card stats">
+    <div class="stat">🪙 Gold<b id="gold">20</b></div>
+    <div class="stat">🌲 Wood<b id="wood">0</b></div>
+    <div class="stat">🪨 Stone<b id="stone">0</b></div>
+    <div class="stat">👥 Villagers<b id="villagers">1</b></div>
+    <div class="stat">⭐ Level<b id="level">1</b></div>
+</div>
+
+<div class="card">
+    <h2>👑 Kingdom Progress</h2>
+    <span id="progressText">0 / 100 XP</span>
+
+    <div class="progress-wrap">
+        <div class="progress" id="progressBar"></div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>🌳 Gather Resources</h2>
+
+    <div class="gather-grid">
+        <button class="gather-button" onclick="gather('wood')">
+            🌲<br>CHOP WOOD
+        </button>
+
+        <button class="gather-button" onclick="gather('stone')">
+            🪨<br>MINE STONE
+        </button>
+
+        <button class="gather-button" onclick="collectGold()">
+            🪙<br>COLLECT TAXES
+        </button>
+    </div>
+
+    <div id="message">Your kingdom awaits, Your Majesty! 👑</div>
+</div>
+
+<div class="card">
+    <h2>🏗️ Build Your Kingdom</h2>
+
+    <div class="build-grid">
+
+        <div class="building">
+            <div class="building-icon">🏠</div>
+            <h3>House</h3>
+            <div class="cost">🌲 10 Wood<br>🪨 5 Stone</div>
+            <p>Owned: <b id="houses">0</b></p>
+            <button onclick="build('house')">BUILD</button>
+        </div>
+
+        <div class="building">
+            <div class="building-icon">🌾</div>
+            <h3>Farm</h3>
+            <div class="cost">🌲 20 Wood<br>🪙 20 Gold</div>
+            <p>Owned: <b id="farms">0</b></p>
+            <button onclick="build('farm')">BUILD</button>
+        </div>
+
+        <div class="building">
+            <div class="building-icon">⚔️</div>
+            <h3>Barracks</h3>
+            <div class="cost">🌲 35 Wood<br>🪨 20 Stone</div>
+            <p>Owned: <b id="barracks">0</b></p>
+            <button onclick="build('barracks')">BUILD</button>
+        </div>
+
+        <div class="building">
+            <div class="building-icon">🏰</div>
+            <h3>Castle Upgrade</h3>
+            <div class="cost">🌲 50 Wood<br>🪨 40 Stone<br>🪙 100 Gold</div>
+            <p>Level: <b id="castleLevel">1</b></p>
+            <button onclick="build('castle')">UPGRADE</button>
+        </div>
+
+    </div>
+</div>
+
+<div class="card">
+    <h2>📜 Kingdom Events</h2>
+    <div id="log"></div>
+</div>
+
+</div>
+
+<script>
+
+/* =========================
+   GAME DATA
+========================= */
+
+let gold = 20;
+let wood = 0;
+let stone = 0;
+let villagers = 1;
+let level = 1;
+let xp = 0;
+
+let houses = 0;
+let farms = 0;
+let barracks = 0;
+let castleLevel = 1;
+
+let lastTaxTime = 0;
+
+
+/* =========================
+   LOAD / SAVE
+========================= */
+
+function loadGame() {
+
+    const saved = localStorage.getItem("tinyKingdomSave");
+
+    if (saved) {
+
+        const data = JSON.parse(saved);
+
+        gold = data.gold ?? gold;
+        wood = data.wood ?? wood;
+        stone = data.stone ?? stone;
+        villagers = data.villagers ?? villagers;
+        level = data.level ?? level;
+        xp = data.xp ?? xp;
+
+        houses = data.houses ?? houses;
+        farms = data.farms ?? farms;
+        barracks = data.barracks ?? barracks;
+        castleLevel = data.castleLevel ?? castleLevel;
+    }
+
+    updateGame();
+    addLog("👑 Welcome back to your kingdom!");
+}
+
+
+function saveGame() {
+
+    localStorage.setItem(
+        "tinyKingdomSave",
+        JSON.stringify({
+            gold,
+            wood,
+            stone,
+            villagers,
+            level,
+            xp,
+            houses,
+            farms,
+            barracks,
+            castleLevel
+        })
+    );
+}
+
+
+/* =========================
+   GATHERING
+========================= */
+
+function gather(resource) {
+
+    const amount =
+        Math.floor(Math.random() * 5) +
+        3 +
+        Math.floor(villagers / 2);
+
+    if (resource === "wood") {
+
+        wood += amount;
+
+        showMessage(
+            "🌲 Your villagers collected " +
+            amount +
+            " wood!"
+        );
+
+        addLog(
+            "🌲 +" +
+            amount +
+            " Wood collected."
+        );
+
+    }
+
+    if (resource === "stone") {
+
+        stone += amount;
+
+        showMessage(
+            "🪨 Your villagers mined " +
+            amount +
+            " stone!"
+        );
+
+        addLog(
+            "🪨 +" +
+            amount +
+            " Stone mined."
+        );
+    }
+
+    addXP(2);
+    updateGame();
+}
+
+
+function collectGold() {
+
+    const now = Date.now();
+
+    if (now - lastTaxTime < 2500) {
+
+        showMessage(
+            "⏳ Wait a moment before collecting taxes again!"
+        );
+
+        return;
+    }
+
+    lastTaxTime = now;
+
+    const amount =
+        3 +
+        (houses * 2) +
+        (farms * 3) +
+        Math.floor(villagers / 2);
+
+    gold += amount;
+
+    showMessage(
+        "🪙 Collected " +
+        amount +
+        " gold!"
+    );
+
+    addLog(
+        "🪙 +" +
+        amount +
+        " Gold collected."
+    );
+
+    addXP(3);
+    updateGame();
+}
+
+
+/* =========================
+   BUILDINGS
+========================= */
+
+function build(type) {
+
+    if (type === "house") {
+
+        if (wood < 10 || stone < 5) {
+
+            showMessage(
+                "❌ Not enough resources for a House!"
+            );
+
+            return;
+        }
+
+        wood -= 10;
+        stone -= 5;
+
+        houses++;
+        villagers += 2;
+
+        addXP(15);
+
+        showMessage(
+            "🏠 House built! +2 Villagers!"
+        );
+
+        addLog(
+            "🏠 A new house was built."
+        );
+    }
+
+
+    if (type === "farm") {
+
+        if (wood < 20 || gold < 20) {
+
+            showMessage(
+                "❌ Not enough resources for a Farm!"
+            );
+
+            return;
+        }
+
+        wood -= 20;
+        gold -= 20;
+
+        farms++;
+        villagers += 1;
+
+        addXP(25);
+
+        showMessage(
+            "🌾 Farm built! Your kingdom is growing!"
+        );
+
+        addLog(
+            "🌾 A farm now produces food."
+        );
+    }
+
+
+    if (type === "barracks") {
+
+        if (wood < 35 || stone < 20) {
+
+            showMessage(
+                "❌ Not enough resources for Barracks!"
+            );
+
+            return;
+        }
+
+        wood -= 35;
+        stone -= 20;
+
+        barracks++;
+
+        addXP(40);
+
+        showMessage(
+            "⚔️ Barracks built! Your kingdom is safer!"
+        );
+
+        addLog(
+            "⚔️ Soldiers are now training."
+        );
+    }
+
+
+    if (type === "castle") {
+
+        const woodCost =
+            50 * castleLevel;
+
+        const stoneCost =
+            40 * castleLevel;
+
+        const goldCost =
+            100 * castleLevel;
+
+        if (
+            wood < woodCost ||
+            stone < stoneCost ||
+            gold < goldCost
+        ) {
+
+            showMessage(
+                "❌ Not enough resources to upgrade the Castle!"
+            );
+
+            return;
+        }
+
+        wood -= woodCost;
+        stone -= stoneCost;
+        gold -= goldCost;
+
+        castleLevel++;
+        villagers += 3;
+
+        addXP(75);
+
+        showMessage(
+            "🏰 CASTLE UPGRADED! Kingdom power increased!"
+        );
+
+        addLog(
+            "🏰 Castle upgraded to Level " +
+            castleLevel +
+            "!"
+        );
+    }
+
+    updateGame();
+}
+
+
+/* =========================
+   XP AND LEVELS
+========================= */
+
+function addXP(amount) {
+
+    xp += amount;
+
+    while (xp >= 100) {
+
+        xp -= 100;
+        level++;
+
+        gold += 25;
+        wood += 10;
+        stone += 10;
+
+        showMessage(
+            "🎉 LEVEL UP! Your kingdom is now Level " +
+            level +
+            "!"
+        );
+
+        addLog(
+            "⭐ Kingdom reached Level " +
+            level +
+            "!"
+        );
+    }
+}
+
+
+/* =========================
+   UPDATE SCREEN
+========================= */
+
+function updateGame() {
+
+    document.getElementById("gold").textContent =
+        gold;
+
+    document.getElementById("wood").textContent =
+        wood;
+
+    document.getElementById("stone").textContent =
+        stone;
+
+    document.getElementById("villagers").textContent =
+        villagers;
+
+    document.getElementById("level").textContent =
+        level;
+
+    document.getElementById("houses").textContent =
+        houses;
+
+    document.getElementById("farms").textContent =
+        farms;
+
+    document.getElementById("barracks").textContent =
+        barracks;
+
+    document.getElementById("castleLevel").textContent =
+        castleLevel;
+
+    document.getElementById("progressText").textContent =
+        xp + " / 100 XP";
+
+    document.getElementById("progressBar").style.width =
+        xp + "%";
+
+    saveGame();
+}
+
+
+/* =========================
+   MESSAGES
+========================= */
+
+function showMessage(text) {
+
+    document.getElementById("message").textContent =
+        text;
+}
+
+
+function addLog(text) {
+
+    const log =
+        document.getElementById("log");
+
+    const item =
+        document.createElement("div");
+
+    item.className =
+        "log-item";
+
+    item.textContent =
+        text;
+
+    log.prepend(item);
+
+    while (
+        log.children.length > 8
+    ) {
+        log.removeChild(
+            log.lastChild
+        );
+    }
+}
+
+
+/* =========================
+   RANDOM EVENTS
+========================= */
+
+setInterval(() => {
+
+    const roll =
+        Math.random();
+
+    if (roll < 0.25) {
+
+        const bonus =
+            Math.floor(Math.random() * 15) +
+            5;
+
+        gold += bonus;
+
+        showMessage(
+            "🎁 A traveling merchant gave you " +
+            bonus +
+            " gold!"
+        );
+
+        addLog(
+            "🎁 Lucky event: +" +
+            bonus +
+            " Gold!"
+        );
+
+        updateGame();
+    }
+
+}, 30000);
+
+
+/* =========================
+   START
+========================= */
+
+loadGame();
+
+</script>
+
+</body>
+</html>
