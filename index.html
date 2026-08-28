@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Flag Guessing Game</title>
+<title>Tiny Kingdom</title>
 
 <style>
 * {
@@ -17,200 +17,257 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family: Arial, sans-serif;
-  background: linear-gradient(135deg, #102a43, #1b4965, #0b1f33);
-  color: white;
-  display: flex;
-  justify-content: center;
-  padding: 20px;
+  background: linear-gradient(135deg, #79c65b, #3e8f42);
+  color: #fff;
 }
 
-.game {
-  width: min(700px, 100%);
+header {
+  text-align: center;
+  padding: 20px 15px 12px;
+  background: rgba(20, 50, 20, 0.4);
+  border-bottom: 2px solid rgba(255,255,255,.15);
 }
 
 h1 {
-  text-align: center;
-  margin-bottom: 5px;
-  font-size: clamp(32px, 7vw, 55px);
+  margin: 0;
+  font-size: clamp(38px, 8vw, 65px);
+  text-shadow: 0 4px 0 rgba(0,0,0,.2);
 }
 
 .subtitle {
+  margin: 8px 0 0;
+  color: #e9ffe2;
+}
+
+.container {
+  width: min(1100px, 94%);
+  margin: auto;
+  padding: 18px 0 40px;
+}
+
+.resources {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.resource {
+  background: rgba(30, 55, 28, .75);
+  border: 2px solid rgba(255,255,255,.15);
+  border-radius: 16px;
+  padding: 12px;
   text-align: center;
-  color: #c9e4ff;
+}
+
+.resource b {
+  display: block;
+  margin-top: 5px;
+  font-size: 22px;
+}
+
+.panel {
+  margin-top: 18px;
+  background: rgba(22, 47, 25, .88);
+  border: 2px solid rgba(255,255,255,.13);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: 0 8px 25px rgba(0,0,0,.2);
+}
+
+.panel h2 {
   margin-top: 0;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin: 20px 0;
-}
-
-.stat {
-  background: rgba(255,255,255,.1);
-  border: 1px solid rgba(255,255,255,.2);
-  border-radius: 15px;
-  padding: 12px;
-  text-align: center;
-}
-
-.stat b {
-  display: block;
-  font-size: 24px;
-  margin-top: 4px;
-}
-
-.card {
-  background: rgba(10, 25, 45, .85);
-  border: 2px solid rgba(255,255,255,.15);
-  border-radius: 25px;
-  padding: 25px;
-  text-align: center;
-}
-
-#flag {
-  min-height: 220px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 10px 0 20px;
-}
-
-#flag img {
-  width: min(320px, 80vw);
-  max-height: 200px;
-  height: auto;
-  object-fit: contain;
-  border-radius: 10px;
-  box-shadow: 0 8px 25px rgba(0,0,0,.35);
-  border: 2px solid rgba(255,255,255,.2);
-}
-
-.question {
-  font-size: 20px;
-  margin-bottom: 20px;
-}
-
-.answers {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.answer {
-  min-height: 65px;
-  padding: 12px;
-  border: 2px solid rgba(255,255,255,.15);
-  border-radius: 15px;
-  background: #24527a;
-  color: white;
+#objective {
+  background: rgba(255, 217, 99, .16);
+  border: 2px solid rgba(255, 217, 99, .4);
+  border-radius: 16px;
+  padding: 15px;
+  line-height: 1.6;
   font-size: 17px;
+}
+
+.progress {
+  height: 14px;
+  background: rgba(0,0,0,.3);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+#progressBar {
+  width: 0%;
+  height: 100%;
+  background: #ffd166;
+  transition: width .4s;
+}
+
+.buildings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.building {
+  position: relative;
+  min-height: 210px;
+  padding: 18px;
+  border: 2px solid rgba(255,255,255,.12);
+  border-radius: 18px;
+  background: #234c29;
+  text-align: center;
+  transition: transform .15s, opacity .2s;
+}
+
+.building:hover {
+  transform: translateY(-3px);
+}
+
+.building.locked {
+  opacity: .45;
+  filter: grayscale(.8);
+}
+
+.building .icon {
+  font-size: 50px;
+}
+
+.building h3 {
+  margin: 8px 0;
+}
+
+.building p {
+  color: #d5ead2;
+  font-size: 14px;
+  min-height: 38px;
+}
+
+.cost {
+  font-size: 13px;
+  min-height: 38px;
+  color: #ffe7a3;
+}
+
+.buildButton {
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  padding: 11px;
+  margin-top: 8px;
+  background: #ffd166;
+  color: #392b00;
   font-weight: bold;
+  font-size: 15px;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.answer:hover {
-  background: #326b9b;
+.buildButton:disabled {
+  cursor: not-allowed;
+  opacity: .5;
 }
 
-.answer:active {
-  transform: scale(.97);
+.buildButton:active {
+  transform: scale(.96);
 }
 
-.answer:disabled {
-  cursor: default;
+.kingdom {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
 }
 
-.correct {
-  background: #249653 !important;
-  border-color: #7cff9e !important;
+.kingdomBuilding {
+  background: #315f36;
+  border: 2px solid rgba(255,255,255,.12);
+  border-radius: 16px;
+  padding: 14px;
+  text-align: center;
 }
 
-.wrong {
-  background: #b83c3c !important;
-  border-color: #ff9292 !important;
+.kingdomBuilding .builtIcon {
+  font-size: 40px;
+}
+
+.kingdomBuilding b {
+  display: block;
+  margin-top: 6px;
 }
 
 #message {
-  min-height: 40px;
-  margin-top: 20px;
-  font-size: 20px;
+  min-height: 28px;
+  margin-top: 12px;
+  text-align: center;
+  color: #ffe797;
   font-weight: bold;
 }
 
-#nextButton,
-.bigButton {
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.actionButton {
   border: none;
-  border-radius: 15px;
-  padding: 14px 28px;
-  margin-top: 15px;
-  background: #f4a261;
-  color: #1c1208;
-  font-size: 18px;
+  border-radius: 14px;
+  padding: 13px 20px;
+  font-size: 16px;
   font-weight: bold;
+  background: #8bd450;
+  color: #123013;
   cursor: pointer;
 }
 
-#nextButton:hover,
-.bigButton:hover {
-  transform: scale(1.03);
+.actionButton:active {
+  transform: scale(.96);
+}
+
+#victoryScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(4, 16, 6, .9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.victoryBox {
+  width: min(550px, 100%);
+  text-align: center;
+  background: linear-gradient(135deg, #5f4b17, #2b6b38);
+  border: 3px solid #ffd166;
+  border-radius: 28px;
+  padding: 35px 20px;
+}
+
+.victoryBox .crown {
+  font-size: 80px;
+}
+
+.victoryBox h2 {
+  font-size: 42px;
+  margin: 10px 0;
 }
 
 .hidden {
   display: none !important;
 }
 
-#startScreen,
-#gameOver {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  background: rgba(5,15,30,.92);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-}
-
-.startCard {
-  width: min(500px, 100%);
-  text-align: center;
-  background: #173b5c;
-  border: 2px solid #6bb7e8;
-  border-radius: 25px;
-  padding: 30px;
-}
-
-.startCard h2 {
-  font-size: 40px;
-  margin-top: 0;
-}
-
-@media (max-width: 500px) {
-  body {
-    padding: 10px;
+@media (max-width: 600px) {
+  .resources {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .answers {
-    grid-template-columns: 1fr;
+  .panel {
+    padding: 14px;
   }
 
-  .stats {
-    gap: 6px;
-  }
-
-  .stat {
-    padding: 9px 5px;
-  }
-
-  #flag {
-    min-height: 180px;
-  }
-
-  #flag img {
-    max-height: 160px;
+  .building {
+    min-height: 190px;
   }
 }
 </style>
@@ -218,510 +275,520 @@ h1 {
 
 <body>
 
-<div class="game">
+<header>
+  <h1>🏰 TINY KINGDOM</h1>
+  <p class="subtitle">Build your village. Grow your kingdom. Build the Royal Palace. 👑</p>
+</header>
 
-  <h1>🏳️ FLAG GUESS</h1>
-  <p class="subtitle">Can you guess the country?</p>
+<div class="container">
 
-  <div class="stats">
-    <div class="stat">
-      SCORE
-      <b id="score">0</b>
+  <section class="resources">
+    <div class="resource">🌲 Wood<b id="wood">150</b></div>
+    <div class="resource">🪨 Stone<b id="stone">100</b></div>
+    <div class="resource">🌾 Food<b id="food">100</b></div>
+    <div class="resource">💰 Gold<b id="gold">50</b></div>
+  </section>
+
+  <section class="panel">
+    <h2>🎯 Kingdom Objective</h2>
+
+    <div id="objective"></div>
+
+    <div class="progress">
+      <div id="progressBar"></div>
     </div>
-
-    <div class="stat">
-      ROUND
-      <b><span id="round">0</span>/10</b>
-    </div>
-
-    <div class="stat">
-      STREAK 🔥
-      <b id="streak">0</b>
-    </div>
-  </div>
-
-  <div class="card">
-
-    <div id="flag">
-      <p>Loading flag...</p>
-    </div>
-
-    <div class="question">
-      Which country does this flag belong to?
-    </div>
-
-    <div class="answers" id="answers"></div>
 
     <div id="message"></div>
+  </section>
 
-    <button id="nextButton" class="hidden">
-      NEXT FLAG →
-    </button>
+  <section class="panel">
+    <h2>🏗️ Build</h2>
+    <div class="buildings" id="buildings"></div>
+  </section>
 
-  </div>
+  <section class="panel">
+    <h2>🏡 Your Kingdom</h2>
+    <div class="kingdom" id="kingdom"></div>
+  </section>
 
-</div>
+  <section class="panel">
+    <h2>⚡ Quick Actions</h2>
 
-
-<!-- START SCREEN -->
-<div id="startScreen">
-
-  <div class="startCard">
-
-    <h2>🌍 FLAG GUESS</h2>
-
-    <p>
-      Guess the correct country from four answers!
-      Build a streak and get the highest score possible.
-    </p>
-
-    <p>
-      🏳️ 10 Rounds<br>
-      ⭐ +10 Points per correct answer<br>
-      🔥 Streak bonuses
-    </p>
-
-    <button class="bigButton" id="startButton">
-      ▶ START GAME
-    </button>
-
-  </div>
+    <div class="actions">
+      <button class="actionButton" id="gatherButton">🌲 Gather Resources</button>
+      <button class="actionButton" id="collectButton">📦 Collect Production</button>
+      <button class="actionButton" id="resetButton">🔄 New Kingdom</button>
+    </div>
+  </section>
 
 </div>
 
-
-<!-- GAME OVER -->
-<div id="gameOver" class="hidden">
-
-  <div class="startCard">
-
-    <h2>🏆 GAME COMPLETE!</h2>
-
-    <p id="finalScore"></p>
-
-    <button class="bigButton" id="restartButton">
-      🔄 PLAY AGAIN
-    </button>
-
+<div id="victoryScreen" class="hidden">
+  <div class="victoryBox">
+    <div class="crown">👑🏰👑</div>
+    <h2>YOU BUILT THE ROYAL PALACE!</h2>
+    <p>Your Tiny Kingdom has become a legendary empire!</p>
+    <p id="victoryStats"></p>
+    <button class="actionButton" id="playAgainButton">🔄 BUILD AGAIN</button>
   </div>
-
 </div>
-
 
 <script>
-
-/* =========================
-   FLAG DATA
-========================= */
-
-const countries = [
-
-  { code: "in", country: "India" },
-  { code: "us", country: "United States" },
-  { code: "gb", country: "United Kingdom" },
-  { code: "jp", country: "Japan" },
-  { code: "ca", country: "Canada" },
-  { code: "au", country: "Australia" },
-  { code: "br", country: "Brazil" },
-  { code: "de", country: "Germany" },
-  { code: "fr", country: "France" },
-  { code: "it", country: "Italy" },
-  { code: "es", country: "Spain" },
-  { code: "cn", country: "China" },
-  { code: "kr", country: "South Korea" },
-  { code: "mx", country: "Mexico" },
-  { code: "ar", country: "Argentina" },
-  { code: "pt", country: "Portugal" },
-  { code: "nl", country: "Netherlands" },
-  { code: "ru", country: "Russia" },
-  { code: "za", country: "South Africa" },
-  { code: "nz", country: "New Zealand" },
-  { code: "ch", country: "Switzerland" },
-  { code: "se", country: "Sweden" },
-  { code: "no", country: "Norway" },
-  { code: "tr", country: "Turkey" },
-  { code: "sa", country: "Saudi Arabia" },
-  { code: "ae", country: "United Arab Emirates" },
-  { code: "eg", country: "Egypt" },
-  { code: "th", country: "Thailand" },
-  { code: "sg", country: "Singapore" },
-  { code: "id", country: "Indonesia" },
-  { code: "pk", country: "Pakistan" },
-  { code: "bd", country: "Bangladesh" },
-  { code: "lk", country: "Sri Lanka" },
-  { code: "np", country: "Nepal" },
-  { code: "gr", country: "Greece" },
-  { code: "ie", country: "Ireland" },
-  { code: "be", country: "Belgium" },
-  { code: "at", country: "Austria" },
-  { code: "pl", country: "Poland" },
-  { code: "ua", country: "Ukraine" }
-
+const stages = [
+  {
+    name: "🌱 Level 1: Small Village",
+    goal: "Build 3 Houses, 2 Farms, and 1 Well.",
+    requirements: { House: 3, Farm: 2, Well: 1 }
+  },
+  {
+    name: "🏘️ Level 2: Growing Town",
+    goal: "Build a Lumber Mill, Mine, and Market.",
+    requirements: { "Lumber Mill": 1, Mine: 1, Market: 1 }
+  },
+  {
+    name: "🛡️ Level 3: Strong Kingdom",
+    goal: "Build a Barracks and Archer Tower, then reach 50 Villagers.",
+    requirements: { Barracks: 1, "Archer Tower": 1 },
+    villagers: 50
+  },
+  {
+    name: "🏛️ Level 4: Royal City",
+    goal: "Build a Castle, Town Hall, and Treasury.",
+    requirements: { Castle: 1, "Town Hall": 1, Treasury: 1 }
+  },
+  {
+    name: "👑 Final Objective",
+    goal: "Build the Royal Palace and become the ruler of the ultimate kingdom!",
+    requirements: { "Royal Palace": 1 }
+  }
 ];
 
-
-/* =========================
-   GAME VARIABLES
-========================= */
-
-let score = 0;
-let round = 0;
-let streak = 0;
-
-let currentCountry = null;
-let answered = false;
-let usedCountries = [];
-
-
-/* =========================
-   START GAME
-========================= */
-
-function startGame() {
-
-  score = 0;
-  round = 0;
-  streak = 0;
-
-  currentCountry = null;
-  answered = false;
-  usedCountries = [];
-
-  document
-    .getElementById("startScreen")
-    .classList.add("hidden");
-
-  document
-    .getElementById("gameOver")
-    .classList.add("hidden");
-
-  updateStats();
-  nextQuestion();
-
-}
-
-
-/* =========================
-   SHUFFLE ARRAY
-========================= */
-
-function shuffle(array) {
-
-  const copy = [...array];
-
-  for (let i = copy.length - 1; i > 0; i--) {
-
-    const j = Math.floor(
-      Math.random() * (i + 1)
-    );
-
-    [copy[i], copy[j]] =
-      [copy[j], copy[i]];
-
+const buildingData = [
+  {
+    name: "House", icon: "🏠",
+    desc: "+5 villagers",
+    cost: { wood: 30, stone: 10 },
+    unlock: 0
+  },
+  {
+    name: "Farm", icon: "🌾",
+    desc: "Produces food",
+    cost: { wood: 25, food: 5 },
+    unlock: 0
+  },
+  {
+    name: "Well", icon: "💧",
+    desc: "Supports your village",
+    cost: { wood: 20, stone: 20 },
+    unlock: 0
+  },
+  {
+    name: "Lumber Mill", icon: "🪵",
+    desc: "Produces wood",
+    cost: { wood: 80, stone: 40 },
+    unlock: 1
+  },
+  {
+    name: "Mine", icon: "⛏️",
+    desc: "Produces stone and gold",
+    cost: { wood: 60, stone: 70 },
+    unlock: 1
+  },
+  {
+    name: "Market", icon: "🛒",
+    desc: "Produces gold",
+    cost: { wood: 50, food: 50, gold: 20 },
+    unlock: 1
+  },
+  {
+    name: "Barracks", icon: "🛡️",
+    desc: "Protects the kingdom",
+    cost: { wood: 120, stone: 100, gold: 50 },
+    unlock: 2
+  },
+  {
+    name: "Archer Tower", icon: "🏹",
+    desc: "Defends your borders",
+    cost: { wood: 100, stone: 80, gold: 40 },
+    unlock: 2
+  },
+  {
+    name: "Castle", icon: "🏰",
+    desc: "The heart of your kingdom",
+    cost: { wood: 180, stone: 200, gold: 100 },
+    unlock: 3
+  },
+  {
+    name: "Town Hall", icon: "🏛️",
+    desc: "Controls your growing city",
+    cost: { wood: 150, stone: 120, gold: 120 },
+    unlock: 3
+  },
+  {
+    name: "Treasury", icon: "💰",
+    desc: "Stores your kingdom's wealth",
+    cost: { wood: 100, stone: 100, gold: 200 },
+    unlock: 3
+  },
+  {
+    name: "Royal Palace", icon: "👑",
+    desc: "THE FINAL GOAL!",
+    cost: { wood: 300, stone: 300, food: 200, gold: 500 },
+    unlock: 4
   }
+];
 
-  return copy;
+let resources;
+let built;
+let villagers;
+let stage;
+let messageTimer;
 
+function newGame() {
+  resources = {
+    wood: 150,
+    stone: 100,
+    food: 100,
+    gold: 50
+  };
+
+  built = {};
+  villagers = 0;
+  stage = 0;
+
+  document.getElementById("victoryScreen").classList.add("hidden");
+  showMessage("🏰 Your kingdom begins!");
+  updateGame();
+  saveGame();
 }
 
+function loadGame() {
+  const saved = localStorage.getItem("tinyKingdomSave");
 
-/* =========================
-   NEXT QUESTION
-========================= */
-
-function nextQuestion() {
-
-  answered = false;
-
-  document
-    .getElementById("nextButton")
-    .classList.add("hidden");
-
-  document
-    .getElementById("message")
-    .textContent = "";
-
-
-  if (round >= 10) {
-
-    endGame();
+  if (!saved) {
+    newGame();
     return;
-
   }
 
+  try {
+    const data = JSON.parse(saved);
 
-  round++;
+    resources = data.resources || {
+      wood: 150,
+      stone: 100,
+      food: 100,
+      gold: 50
+    };
 
+    built = data.built || {};
+    villagers = data.villagers || 0;
+    stage = data.stage || 0;
 
-  let available = countries.filter(
-    item =>
-      !usedCountries.includes(item.country)
-  );
+    updateGame();
+  } catch {
+    newGame();
+  }
+}
 
+function saveGame() {
+  localStorage.setItem("tinyKingdomSave", JSON.stringify({
+    resources,
+    built,
+    villagers,
+    stage
+  }));
+}
 
-  if (available.length === 0) {
+function showMessage(text) {
+  document.getElementById("message").textContent = text;
 
-    usedCountries = [];
-    available = countries;
+  clearTimeout(messageTimer);
 
+  messageTimer = setTimeout(() => {
+    document.getElementById("message").textContent = "";
+  }, 3000);
+}
+
+function updateGame() {
+  document.getElementById("wood").textContent = resources.wood;
+  document.getElementById("stone").textContent = resources.stone;
+  document.getElementById("food").textContent = resources.food;
+  document.getElementById("gold").textContent = resources.gold;
+
+  renderObjective();
+  renderBuildings();
+  renderKingdom();
+
+  saveGame();
+}
+
+function stageProgress(currentStage) {
+  let total = 0;
+  let complete = 0;
+
+  for (const [name, amount] of Object.entries(currentStage.requirements)) {
+    total += amount;
+    complete += Math.min(built[name] || 0, amount);
   }
 
+  if (currentStage.villagers) {
+    total++;
+    if (villagers >= currentStage.villagers) complete++;
+  }
 
-  currentCountry =
-    available[
-      Math.floor(
-        Math.random() * available.length
-      )
-    ];
+  return {
+    complete,
+    total,
+    percent: Math.round((complete / total) * 100)
+  };
+}
 
+function isStageComplete(currentStage) {
+  for (const [name, amount] of Object.entries(currentStage.requirements)) {
+    if ((built[name] || 0) < amount) return false;
+  }
 
-  usedCountries.push(
-    currentCountry.country
-  );
+  if (currentStage.villagers && villagers < currentStage.villagers) {
+    return false;
+  }
 
+  return true;
+}
 
-  const flagEl =
-    document.getElementById("flag");
+function renderObjective() {
+  const currentStage = stages[stage];
+  const progress = stageProgress(currentStage);
 
+  let requirementText = "";
 
-  flagEl.innerHTML = `
-    <img
-      src="https://flagcdn.com/w320/${currentCountry.code}.png"
-      alt="Flag of ${currentCountry.country}"
-    >
+  for (const [name, amount] of Object.entries(currentStage.requirements)) {
+    requirementText += `
+      <div>• ${name}: ${built[name] || 0}/${amount}</div>
+    `;
+  }
+
+  if (currentStage.villagers) {
+    requirementText += `
+      <div>• 👥 Villagers: ${villagers}/${currentStage.villagers}</div>
+    `;
+  }
+
+  document.getElementById("objective").innerHTML = `
+    <strong>${currentStage.name}</strong><br>
+    ${currentStage.goal}
+    <div style="margin-top:10px">${requirementText}</div>
+    <div style="margin-top:8px">👥 Total Villagers: ${villagers}</div>
   `;
 
+  document.getElementById("progressBar").style.width =
+    progress.percent + "%";
 
-  const wrongAnswers = shuffle(
-    countries.filter(
-      item =>
-        item.country !==
-        currentCountry.country
-    )
-  )
-  .slice(0, 3)
-  .map(item => item.country);
-
-
-  const options = shuffle([
-
-    currentCountry.country,
-    ...wrongAnswers
-
-  ]);
-
-
-  const answersEl =
-    document.getElementById("answers");
-
-
-  answersEl.innerHTML = "";
-
-
-  options.forEach(option => {
-
-    const button =
-      document.createElement("button");
-
-
-    button.className = "answer";
-
-    button.textContent = option;
-
-
-    button.addEventListener(
-      "click",
-      () => checkAnswer(
-        option,
-        button
-      )
-    );
-
-
-    answersEl.appendChild(button);
-
-  });
-
-
-  updateStats();
-
-}
-
-
-/* =========================
-   CHECK ANSWER
-========================= */
-
-function checkAnswer(
-  answer,
-  clickedButton
-) {
-
-  if (answered) return;
-
-
-  answered = true;
-
-
-  const buttons =
-    document.querySelectorAll(".answer");
-
-
-  buttons.forEach(button => {
-
-    button.disabled = true;
-
-
-    if (
-      button.textContent ===
-      currentCountry.country
-    ) {
-
-      button.classList.add("correct");
-
+  if (isStageComplete(currentStage)) {
+    if (stage === stages.length - 1) {
+      winGame();
+      return;
     }
 
-  });
+    stage++;
+    showMessage("🎉 LEVEL COMPLETE! New buildings unlocked!");
+    renderObjective();
+  }
+}
 
+function formatCost(cost) {
+  const labels = {
+    wood: "🌲",
+    stone: "🪨",
+    food: "🌾",
+    gold: "💰"
+  };
+
+  return Object.entries(cost)
+    .map(([resource, amount]) => `${labels[resource]} ${amount}`)
+    .join(" &nbsp; ");
+}
+
+function canAfford(cost) {
+  return Object.entries(cost).every(
+    ([resource, amount]) => resources[resource] >= amount
+  );
+}
+
+function renderBuildings() {
+  const buildingsEl = document.getElementById("buildings");
+  buildingsEl.innerHTML = "";
+
+  buildingData.forEach(building => {
+    const locked = stage < building.unlock;
+    const affordable = canAfford(building.cost);
+
+    const card = document.createElement("div");
+    card.className = "building" + (locked ? " locked" : "");
+
+    card.innerHTML = `
+      <div class="icon">${building.icon}</div>
+      <h3>${building.name}</h3>
+      <p>${building.desc}</p>
+      <div class="cost">${formatCost(building.cost)}</div>
+      <div style="font-size:13px;margin-top:6px">
+        Built: <b>${built[building.name] || 0}</b>
+      </div>
+      <button class="buildButton"
+        ${locked || !affordable ? "disabled" : ""}>
+        ${locked ? "🔒 LOCKED" :
+          affordable ? "🏗️ BUILD" : "❌ NOT ENOUGH"}
+      </button>
+    `;
+
+    const button = card.querySelector("button");
+
+    button.addEventListener("click", () => {
+      build(building);
+    });
+
+    buildingsEl.appendChild(card);
+  });
+}
+
+function build(building) {
+  if (stage < building.unlock) {
+    showMessage("🔒 Complete the current level first!");
+    return;
+  }
+
+  if (!canAfford(building.cost)) {
+    showMessage("❌ You don't have enough resources!");
+    return;
+  }
+
+  for (const [resource, amount] of Object.entries(building.cost)) {
+    resources[resource] -= amount;
+  }
+
+  built[building.name] = (built[building.name] || 0) + 1;
+
+  if (building.name === "House") {
+    villagers += 5;
+  }
+
+  showMessage(
+    `🎉 Built ${building.icon} ${building.name}!`
+  );
+
+  updateGame();
+}
+
+function renderKingdom() {
+  const kingdomEl = document.getElementById("kingdom");
+  kingdomEl.innerHTML = "";
+
+  const builtBuildings = buildingData.filter(
+    building => (built[building.name] || 0) > 0
+  );
+
+  if (builtBuildings.length === 0) {
+    kingdomEl.innerHTML =
+      "<p>Your kingdom is empty. Build something! 🏗️</p>";
+    return;
+  }
+
+  builtBuildings.forEach(building => {
+    const card = document.createElement("div");
+    card.className = "kingdomBuilding";
+
+    card.innerHTML = `
+      <div class="builtIcon">${building.icon}</div>
+      <b>${building.name}</b>
+      <span>x${built[building.name]}</span>
+    `;
+
+    kingdomEl.appendChild(card);
+  });
+}
+
+function gatherResources() {
+  resources.wood += 25;
+  resources.stone += 20;
+  resources.food += 15;
+  resources.gold += 10;
+
+  showMessage("📦 You gathered fresh resources!");
+  updateGame();
+}
+
+function collectProduction() {
+  let woodGain = 0;
+  let stoneGain = 0;
+  let foodGain = 0;
+  let goldGain = 0;
+
+  foodGain += (built["Farm"] || 0) * 20;
+  woodGain += (built["Lumber Mill"] || 0) * 25;
+  stoneGain += (built["Mine"] || 0) * 20;
+  goldGain += (built["Mine"] || 0) * 10;
+  goldGain += (built["Market"] || 0) * 30;
+  goldGain += (built["Treasury"] || 0) * 20;
 
   if (
-    answer ===
-    currentCountry.country
+    woodGain === 0 &&
+    stoneGain === 0 &&
+    foodGain === 0 &&
+    goldGain === 0
   ) {
+    showMessage("🏗️ Build production buildings first!");
+    return;
+  }
 
-    streak++;
+  resources.wood += woodGain;
+  resources.stone += stoneGain;
+  resources.food += foodGain;
+  resources.gold += goldGain;
 
+  showMessage(
+    `📦 Production collected! +${woodGain}🌲 +${stoneGain}🪨 +${foodGain}🌾 +${goldGain}💰`
+  );
 
-    let points = 10;
+  updateGame();
+}
 
+function winGame() {
+  document.getElementById("victoryStats").innerHTML = `
+    👥 Villagers: <b>${villagers}</b><br>
+    🏗️ Buildings: <b>${Object.values(built).reduce((a, b) => a + b, 0)}</b>
+  `;
 
-    if (streak >= 3) {
+  document.getElementById("victoryScreen").classList.remove("hidden");
+}
 
-      points += streak * 2;
+document.getElementById("gatherButton").addEventListener(
+  "click",
+  gatherResources
+);
 
+document.getElementById("collectButton").addEventListener(
+  "click",
+  collectProduction
+);
+
+document.getElementById("resetButton").addEventListener(
+  "click",
+  () => {
+    if (confirm("Start a completely new kingdom?")) {
+      localStorage.removeItem("tinyKingdomSave");
+      newGame();
     }
-
-
-    score += points;
-
-
-    clickedButton.classList.add(
-      "correct"
-    );
-
-
-    document
-      .getElementById("message")
-      .textContent =
-        "🎉 CORRECT! +" +
-        points +
-        " POINTS!";
-
   }
+);
 
-
-  else {
-
-    streak = 0;
-
-
-    clickedButton.classList.add(
-      "wrong"
-    );
-
-
-    document
-      .getElementById("message")
-      .textContent =
-        "❌ WRONG! It was " +
-        currentCountry.country +
-        "!";
-
+document.getElementById("playAgainButton").addEventListener(
+  "click",
+  () => {
+    localStorage.removeItem("tinyKingdomSave");
+    newGame();
   }
+);
 
-
-  updateStats();
-
-
-  document
-    .getElementById("nextButton")
-    .classList.remove("hidden");
-
-}
-
-
-/* =========================
-   UPDATE STATS
-========================= */
-
-function updateStats() {
-
-  document
-    .getElementById("score")
-    .textContent = score;
-
-
-  document
-    .getElementById("round")
-    .textContent = round;
-
-
-  document
-    .getElementById("streak")
-    .textContent = streak;
-
-}
-
-
-/* =========================
-   GAME OVER
-========================= */
-
-function endGame() {
-
-  document
-    .getElementById("finalScore")
-    .innerHTML =
-      "You scored <b>" +
-      score +
-      "</b> points!<br><br>" +
-      "Can you beat your score? 🌍";
-
-
-  document
-    .getElementById("gameOver")
-    .classList.remove("hidden");
-
-}
-
-
-/* =========================
-   BUTTONS
-========================= */
-
-document
-  .getElementById("startButton")
-  .addEventListener(
-    "click",
-    startGame
-  );
-
-
-document
-  .getElementById("restartButton")
-  .addEventListener(
-    "click",
-    startGame
-  );
-
-
-document
-  .getElementById("nextButton")
-  .addEventListener(
-    "click",
-    nextQuestion
-  );
-
+loadGame();
 </script>
 
 </body>
